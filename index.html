@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bird Log — A quiet journal for every sighting</title>
+<meta name="description" content="A cozy field notebook for logging bird sightings. Home dashboard, sighting log, journal, species guide, and sighting details. Offline-first, no ads, no accounts.">
+<style>
+  :root{
+    --cream:#F0DFB7;
+    --cream-2:#F7E9C7;
+    --cream-3:#FBF1D8;
+    --paper:#FDF6E2;
+    --sage:#3E6B45;
+    --sage-2:#4E7C50;
+    --sage-soft:#DCE8CB;
+    --sage-mist:#EAF1DB;
+    --bark:#5C3A1E;
+    --bark-mid:#7A4E2A;
+    --bark-soft:#E4CFB0;
+    --leaf-hi:#DCE8CB;
+    --ink:#3B2A1D;
+    --ink-mid:#6B5844;
+    --ink-soft:#9A876A;
+    --line:#E3D2A9;
+    --berry:#A34D3A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--sage);text-decoration:none;}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 22px;}
+
+  /* subtle feather / dot pattern */
+  .feather-bg{
+    background-image:
+      radial-gradient(circle at 18px 12px, rgba(62,107,69,.07) 1.5px, transparent 2.5px),
+      radial-gradient(circle at 40px 30px, rgba(92,58,30,.05) 1.5px, transparent 2.5px),
+      radial-gradient(circle at 62px 14px, rgba(62,107,69,.06) 1.2px, transparent 2px),
+      radial-gradient(circle at 22px 48px, rgba(92,58,30,.05) 1.2px, transparent 2px);
+    background-size:80px 80px;
+    background-repeat:repeat;
+  }
+
+  /* ====== NAV ====== */
+  nav{
+    position:sticky;top:0;z-index:40;
+    background:linear-gradient(180deg,rgba(240,223,183,.94),rgba(240,223,183,.78));
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(62,107,69,.14);
+  }
+  .navbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;max-width:1160px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;color:var(--sage);letter-spacing:.2px;font-family:Georgia,serif;}
+  .brand-logo{width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 5px 14px rgba(62,107,69,.24);border:1px solid rgba(92,58,30,.15);}
+  .navlinks a{
+    margin-left:26px;color:var(--ink-mid);font-size:14px;font-weight:600;letter-spacing:.3px;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+  }
+  .navlinks a:hover{color:var(--sage);}
+  @media(max-width:720px){.navlinks a{margin-left:16px;font-size:13px;}}
+  @media(max-width:480px){.navlinks{display:none;}}
+
+  /* ====== HERO ====== */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 88% 12%, rgba(78,124,80,.22), transparent 55%),
+      radial-gradient(ellipse at 4% 88%, rgba(92,58,30,.14), transparent 55%),
+      linear-gradient(180deg,var(--cream) 0%,var(--cream-2) 100%);
+    padding:74px 0 96px;
+  }
+  /* decorative branch across top-right */
+  .hero::before{
+    content:"";position:absolute;top:70px;right:-40px;width:340px;height:6px;
+    background:linear-gradient(90deg,transparent,var(--bark) 40%,var(--bark-mid));
+    border-radius:6px;transform:rotate(-14deg);opacity:.35;
+  }
+  .hero::after{
+    content:"";position:absolute;top:36px;right:60px;width:22px;height:36px;
+    background:var(--sage);border-radius:60% 20% 60% 20% / 40% 40% 60% 60%;
+    transform:rotate(30deg);opacity:.35;
+    box-shadow:
+      -46px 32px 0 0 var(--sage-2),
+      -22px 60px 0 0 var(--sage);
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.1fr .95fr;gap:56px;align-items:center;position:relative;z-index:2;
+  }
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:48px;}}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11px;letter-spacing:3px;color:var(--sage);text-transform:uppercase;
+    background:var(--sage-mist);padding:7px 14px;border-radius:999px;font-weight:700;margin-bottom:20px;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    border:1px solid rgba(62,107,69,.18);
+  }
+  .eyebrow::before{
+    content:"";width:8px;height:8px;border-radius:50%;background:var(--sage);
+  }
+  h1{
+    font-size:clamp(36px,6.4vw,60px);line-height:1.05;letter-spacing:-.8px;color:var(--sage);
+    margin-bottom:22px;font-weight:700;font-family:Georgia,"Iowan Old Style",serif;
+  }
+  h1 em{font-style:italic;color:var(--bark);}
+  .lead{
+    max-width:520px;color:var(--ink-mid);font-size:17px;margin-bottom:30px;
+  }
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:34px;}
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 26px;border-radius:14px;font-weight:700;font-size:15px;
+    color:#FDF6E2;background:var(--sage);
+    box-shadow:0 8px 20px rgba(62,107,69,.32);
+    transition:transform .12s,box-shadow .12s;
+    letter-spacing:.3px;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+  }
+  .cta:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(62,107,69,.42);}
+  .cta.ghost{
+    background:transparent;color:var(--bark);
+    border:2px solid var(--bark-soft);
+    box-shadow:none;
+  }
+  .cta.ghost:hover{background:var(--bark-soft);}
+  .cta .arrow{
+    width:20px;height:20px;border-radius:50%;background:rgba(253,246,226,.22);
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;
+  }
+  .stat-row{display:flex;gap:16px;flex-wrap:wrap;}
+  .stat{
+    background:var(--paper);border-radius:14px;padding:12px 18px;min-width:130px;
+    box-shadow:0 6px 16px rgba(62,107,69,.08);
+    border:1px solid var(--line);
+  }
+  .stat .k{font-size:10px;letter-spacing:2px;color:var(--ink-soft);text-transform:uppercase;font-weight:700;font-family:"Helvetica Neue",Arial,sans-serif;}
+  .stat .v{font-size:22px;font-weight:700;color:var(--sage);margin-top:2px;font-family:Georgia,serif;}
+
+  /* ====== HERO ILLUSTRATION: sighting card ====== */
+  .stage{
+    position:relative;min-height:520px;display:flex;justify-content:center;align-items:center;
+  }
+  .glow{
+    position:absolute;width:380px;height:380px;border-radius:50%;
+    background:radial-gradient(circle,rgba(78,124,80,.28),transparent 70%);
+    filter:blur(24px);z-index:0;
+  }
+  .sighting{
+    position:relative;z-index:2;
+    width:min(340px,90%);
+    background:var(--paper);
+    border-radius:20px;
+    padding:22px 22px 24px;
+    box-shadow:
+      0 25px 50px rgba(92,58,30,.24),
+      0 6px 14px rgba(92,58,30,.1);
+    transform:rotate(-1.5deg);
+    border:1px solid var(--line);
+  }
+  /* corner "tape" */
+  .sighting::before{
+    content:"";position:absolute;top:-12px;left:26px;width:70px;height:22px;
+    background:rgba(78,124,80,.22);
+    border:1px dashed rgba(62,107,69,.3);
+    transform:rotate(-4deg);border-radius:2px;
+  }
+  .sighting .s-head{
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;
+  }
+  .sighting .s-head .day{
+    font-size:11px;letter-spacing:2px;color:var(--ink-soft);font-weight:700;text-transform:uppercase;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+  }
+  .sighting .s-head .tag-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--sage-mist);color:var(--sage);
+    padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+  }
+  .sighting .s-head .tag-chip::before{
+    content:"";width:8px;height:8px;border-radius:50%;background:var(--sage-2);
+  }
+  .sighting .s-title{
+    font-size:24px;color:var(--sage);margin-bottom:2px;font-weight:700;font-family:Georgia,serif;
+  }
+  .sighting .s-latin{
+    font-style:italic;color:var(--bark);font-size:13px;margin-bottom:14px;
+  }
+  .sighting .s-illus{
+    height:110px;border-radius:12px;background:linear-gradient(180deg,var(--sage-mist) 0%,var(--leaf-hi) 100%);
+    position:relative;overflow:hidden;margin-bottom:14px;
+  }
+  /* CSS branch inside */
+  .sighting .s-illus::before{
+    content:"";position:absolute;left:-10px;bottom:22px;width:200px;height:4px;
+    background:var(--bark);border-radius:4px;transform:rotate(-6deg);
+  }
+  .sighting .s-illus::after{
+    content:"";position:absolute;left:40px;bottom:22px;width:16px;height:24px;
+    background:var(--sage-2);border-radius:60% 20% 60% 20% / 40% 40% 60% 60%;
+    transform:rotate(30deg);
+    box-shadow:
+      70px 4px 0 0 var(--sage),
+      110px -8px 0 0 var(--sage-2);
+  }
+  /* tiny bird silhouette on branch */
+  .bird-sil{
+    position:absolute;left:96px;bottom:24px;width:44px;height:32px;z-index:2;
+  }
+  .bird-sil::before{
+    content:"";position:absolute;left:0;bottom:0;width:34px;height:22px;
+    background:var(--bark);border-radius:70% 30% 60% 40% / 60% 60% 40% 40%;
+  }
+  .bird-sil::after{
+    content:"";position:absolute;left:22px;bottom:14px;width:14px;height:14px;
+    background:var(--bark);border-radius:50%;
+  }
+  .bird-eye{
+    position:absolute;left:30px;bottom:22px;width:3px;height:3px;background:var(--cream);border-radius:50%;z-index:3;
+  }
+  .bird-beak{
+    position:absolute;left:35px;bottom:18px;width:0;height:0;
+    border-left:6px solid var(--berry);
+    border-top:2px solid transparent;
+    border-bottom:2px solid transparent;
+    z-index:3;
+  }
+
+  .note-list{list-style:none;padding-left:0;}
+  .note-list li{
+    display:flex;gap:10px;align-items:center;
+    padding:8px 10px;background:var(--cream-3);border-radius:10px;margin-bottom:6px;
+    border-left:3px solid var(--sage-2);
+    font-size:13px;color:var(--ink-mid);
+  }
+  .note-list li .dot{
+    width:10px;height:10px;border-radius:50%;background:var(--sage);flex-shrink:0;
+  }
+  .note-list li .dot.bark{background:var(--bark-mid);}
+  .note-list li .dot.berry{background:var(--berry);}
+  .note-list li .lbl{font-weight:700;color:var(--sage);margin-right:4px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;letter-spacing:.5px;text-transform:uppercase;}
+
+  /* Floating side cards */
+  .float-card{
+    position:absolute;background:var(--paper);border-radius:16px;padding:14px 16px;
+    box-shadow:0 15px 34px rgba(92,58,30,.2);
+    border:1px solid var(--line);z-index:3;
+  }
+  .float-card.recent{
+    left:-14px;bottom:36px;width:216px;transform:rotate(-4deg);
+  }
+  .float-card.recent .k{font-size:10px;letter-spacing:2px;color:var(--ink-soft);text-transform:uppercase;font-weight:700;font-family:"Helvetica Neue",Arial,sans-serif;}
+  .float-card.recent .v{font-size:22px;color:var(--sage);font-weight:700;margin-bottom:8px;font-family:Georgia,serif;}
+  .float-card.recent .v span{font-size:12px;color:var(--bark);font-weight:700;margin-left:6px;font-family:"Helvetica Neue",Arial,sans-serif;}
+  .mini-rows{display:flex;flex-direction:column;gap:5px;}
+  .mini-row{
+    display:flex;justify-content:space-between;font-size:11px;color:var(--ink-mid);
+    padding:4px 8px;background:var(--sage-mist);border-radius:6px;
+    font-family:"Helvetica Neue",Arial,sans-serif;font-weight:600;
+  }
+  .mini-row span:last-child{color:var(--sage);font-weight:700;}
+
+  .float-card.fact{
+    right:-22px;top:32px;width:194px;transform:rotate(4deg);
+    background:var(--sage);color:var(--paper);
+  }
+  .float-card.fact .lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.82;font-weight:700;font-family:"Helvetica Neue",Arial,sans-serif;}
+  .float-card.fact .tx{font-size:13px;line-height:1.45;margin-top:6px;color:var(--paper);}
+
+  @media(max-width:900px){
+    .float-card.recent{left:0;bottom:16px;}
+    .float-card.fact{right:0;top:6px;}
+  }
+  @media(max-width:480px){
+    .float-card.recent,.float-card.fact{display:none;}
+  }
+
+  /* ====== SECTION SHARED ====== */
+  section{padding:82px 0;position:relative;}
+  .kicker{
+    display:inline-block;font-size:11px;letter-spacing:4px;color:var(--sage);
+    background:var(--sage-mist);padding:6px 14px;border-radius:999px;font-weight:700;
+    text-transform:uppercase;margin-bottom:16px;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    border:1px solid rgba(62,107,69,.15);
+  }
+  h2{
+    font-size:clamp(28px,4.4vw,42px);line-height:1.15;letter-spacing:-.4px;color:var(--sage);
+    margin-bottom:14px;font-weight:700;max-width:660px;font-family:Georgia,serif;
+  }
+  h2 em{font-style:italic;color:var(--bark);}
+  .section-lead{color:var(--ink-mid);font-size:16px;max-width:620px;margin-bottom:44px;}
+
+  /* ====== FEATURES ====== */
+  .features{background:var(--cream-2);}
+  .feat-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:22px;
+  }
+  @media(max-width:900px){.feat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.feat-grid{grid-template-columns:1fr;}}
+  .feat{
+    background:var(--paper);border-radius:18px;padding:26px 24px;
+    border:1px solid var(--line);
+    box-shadow:0 8px 18px rgba(92,58,30,.06);
+    position:relative;overflow:hidden;
+    transition:transform .18s, box-shadow .18s;
+  }
+  .feat:hover{transform:translateY(-4px);box-shadow:0 16px 28px rgba(92,58,30,.14);}
+  /* corner leaf accent */
+  .feat::after{
+    content:"";position:absolute;right:-14px;top:-14px;width:44px;height:44px;
+    background:var(--sage-mist);border-radius:0 0 0 50%;opacity:.7;
+  }
+  .feat .ficon{
+    width:52px;height:52px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:16px;position:relative;z-index:1;
+  }
+  .feat.f1 .ficon{background:var(--sage-mist);}
+  .feat.f2 .ficon{background:var(--bark-soft);}
+  .feat.f3 .ficon{background:var(--cream-3);}
+  .feat.f4 .ficon{background:var(--sage-mist);}
+  .feat.f5 .ficon{background:var(--bark-soft);}
+  .feat.f6 .ficon{background:var(--cream-3);}
+  /* CSS-only icon shapes (bird-flavored) */
+  .ic-eye{
+    width:30px;height:20px;border:3px solid var(--sage);border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    position:relative;background:var(--paper);
+  }
+  .ic-eye::before{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:8px;height:8px;background:var(--sage);border-radius:50%;
+  }
+  .ic-book{
+    width:28px;height:24px;background:var(--bark);border-radius:3px;position:relative;
+  }
+  .ic-book::before{
+    content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--paper);
+  }
+  .ic-book::after{
+    content:"";position:absolute;left:4px;right:4px;top:5px;height:2px;background:var(--paper);
+    box-shadow:0 4px 0 0 var(--paper), 0 8px 0 0 var(--paper);
+  }
+  .ic-feather{
+    width:12px;height:30px;background:var(--sage);border-radius:50% 50% 20% 20% / 40% 40% 50% 50%;
+    position:relative;transform:rotate(-18deg);
+  }
+  .ic-feather::before{
+    content:"";position:absolute;left:5px;top:4px;bottom:2px;width:2px;background:var(--paper);border-radius:2px;
+  }
+  .ic-feather::after{
+    content:"";position:absolute;left:-8px;top:16px;width:26px;height:2px;background:var(--sage);
+    border-radius:2px;transform:rotate(-14deg);
+    box-shadow:2px 6px 0 0 var(--sage),-2px -6px 0 0 var(--sage);
+  }
+  .ic-pin{
+    width:22px;height:22px;background:var(--berry);border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg);position:relative;
+  }
+  .ic-pin::before{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:8px;height:8px;background:var(--paper);border-radius:50%;
+  }
+  .ic-photo{
+    width:30px;height:24px;background:var(--sage);border-radius:5px;position:relative;
+  }
+  .ic-photo::before{
+    content:"";position:absolute;left:5px;top:4px;width:6px;height:6px;background:var(--paper);border-radius:50%;
+  }
+  .ic-photo::after{
+    content:"";position:absolute;left:4px;bottom:3px;right:4px;height:8px;
+    background:var(--paper);border-radius:6px 12px 4px 4px;
+    clip-path:polygon(0 100%,25% 40%,55% 70%,75% 20%,100% 100%);
+  }
+  .ic-cloud-off{
+    width:32px;height:20px;background:var(--bark);border-radius:20px 20px 8px 8px;position:relative;
+  }
+  .ic-cloud-off::before{
+    content:"";position:absolute;left:-4px;top:-4px;right:-4px;bottom:-4px;
+    border:2px solid var(--paper);border-radius:20px 20px 10px 10px;transform:rotate(-4deg);
+    opacity:.9;
+  }
+  .ic-cloud-off::after{
+    content:"";position:absolute;left:2px;top:6px;width:28px;height:2px;background:var(--paper);
+    transform:rotate(24deg);border-radius:2px;
+  }
+  .feat h3{
+    font-size:19px;color:var(--sage);margin-bottom:6px;font-weight:700;font-family:Georgia,serif;
+  }
+  .feat p{font-size:14px;color:var(--ink-mid);}
+
+  /* ====== SPECIES ====== */
+  .species{
+    background:linear-gradient(180deg,var(--cream) 0%,var(--sage-mist) 100%);
+    overflow:hidden;
+  }
+  .species-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+  }
+  @media(max-width:900px){.species-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.species-grid{grid-template-columns:1fr;}}
+  .spec-card{
+    background:var(--paper);border-radius:18px;padding:20px 20px 22px;
+    position:relative;overflow:hidden;
+    box-shadow:0 8px 20px rgba(92,58,30,.08);
+    border:1px solid var(--line);
+    min-height:240px;
+    display:flex;flex-direction:column;
+  }
+  .spec-card .thumb{
+    height:88px;border-radius:12px;margin-bottom:14px;position:relative;overflow:hidden;
+  }
+  .spec-card.robin .thumb{background:linear-gradient(180deg,#F5D7B1,#EFC195);}
+  .spec-card.sparrow .thumb{background:linear-gradient(180deg,#E4CFB0,#C9AA82);}
+  .spec-card.tit .thumb{background:linear-gradient(180deg,#D4E3D0,#B4CFB6);}
+  .spec-card.blackbird .thumb{background:linear-gradient(180deg,#EAD5B0,#BFA079);}
+  /* branch line */
+  .spec-card .thumb::before{
+    content:"";position:absolute;left:-10px;bottom:18px;width:200px;height:3px;
+    background:var(--bark);border-radius:3px;transform:rotate(-4deg);
+  }
+  /* mini leaves */
+  .spec-card .thumb::after{
+    content:"";position:absolute;left:20px;bottom:16px;width:12px;height:18px;
+    background:var(--sage);border-radius:60% 20% 60% 20% / 40% 40% 60% 60%;
+    transform:rotate(28deg);
+    box-shadow:110px -4px 0 0 var(--sage-2);
+  }
+  /* bird body */
+  .mini-bird{
+    position:absolute;bottom:22px;left:66px;width:44px;height:32px;
+  }
+  .mini-bird::before{
+    content:"";position:absolute;left:0;bottom:0;width:32px;height:20px;
+    border-radius:70% 30% 60% 40% / 60% 60% 40% 40%;
+  }
+  .mini-bird::after{
+    content:"";position:absolute;left:20px;bottom:12px;width:14px;height:14px;border-radius:50%;
+  }
+  .spec-card.robin .mini-bird::before{background:#A34D3A;}
+  .spec-card.robin .mini-bird::after{background:#A34D3A;}
+  .spec-card.sparrow .mini-bird::before{background:#7A4E2A;}
+  .spec-card.sparrow .mini-bird::after{background:#7A4E2A;}
+  .spec-card.tit .mini-bird::before{background:#4E7C50;}
+  .spec-card.tit .mini-bird::after{background:#4E7C50;}
+  .spec-card.blackbird .mini-bird::before{background:#2A211A;}
+  .spec-card.blackbird .mini-bird::after{background:#2A211A;}
+  .mini-beak{
+    position:absolute;left:32px;bottom:16px;width:0;height:0;
+    border-left:6px solid #E4A24A;
+    border-top:2px solid transparent;border-bottom:2px solid transparent;
+  }
+  .spec-card.blackbird .mini-beak{border-left-color:#E8B04E;}
+  .mini-eye{position:absolute;left:28px;bottom:22px;width:3px;height:3px;background:var(--cream);border-radius:50%;}
+
+  .spec-card .tag{
+    display:inline-block;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;
+    padding:4px 10px;border-radius:999px;margin-bottom:8px;
+    font-family:"Helvetica Neue",Arial,sans-serif;align-self:flex-start;
+  }
+  .spec-card.robin .tag{background:#F0D0BC;color:#7A3222;}
+  .spec-card.sparrow .tag{background:var(--bark-soft);color:var(--bark);}
+  .spec-card.tit .tag{background:var(--sage-mist);color:var(--sage);}
+  .spec-card.blackbird .tag{background:#DCD0BA;color:#3A2A1A;}
+  .spec-card h4{
+    font-size:17px;line-height:1.3;color:var(--sage);margin-bottom:6px;font-weight:700;font-family:Georgia,serif;
+  }
+  .spec-card .latin{font-style:italic;color:var(--bark);font-size:12px;margin-bottom:6px;}
+  .spec-card p{font-size:13px;color:var(--ink-mid);}
+
+  /* ====== JOURNAL TIMELINE ====== */
+  .journal-sec{
+    background:var(--paper);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .journal-sec::before{
+    content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background-image:
+      radial-gradient(circle at 22px 22px, rgba(62,107,69,.05) 1.5px, transparent 2.5px),
+      radial-gradient(circle at 50px 40px, rgba(92,58,30,.04) 1.2px, transparent 2px);
+    background-size:80px 80px;
+  }
+  .journal-inner{position:relative;z-index:1;}
+  .timeline{
+    position:relative;margin-top:36px;
+    padding-left:42px;
+  }
+  .timeline::before{
+    content:"";position:absolute;left:14px;top:8px;bottom:8px;width:3px;
+    background:linear-gradient(180deg,var(--sage) 0%,var(--bark) 60%,var(--sage-2) 100%);
+    border-radius:3px;
+  }
+  .tl-item{
+    position:relative;padding:14px 20px;background:var(--cream-3);border-radius:14px;
+    margin-bottom:14px;
+    box-shadow:0 4px 12px rgba(92,58,30,.06);
+    display:flex;gap:14px;align-items:flex-start;
+    border:1px solid var(--line);
+  }
+  .tl-item::before{
+    content:"";position:absolute;left:-33px;top:22px;
+    width:14px;height:14px;border-radius:50%;background:var(--paper);
+    border:3px solid var(--sage);
+  }
+  .tl-item.bark::before{border-color:var(--bark);}
+  .tl-item.berry::before{border-color:var(--berry);}
+  .tl-item .tl-time{
+    font-size:11px;letter-spacing:2px;color:var(--ink-soft);text-transform:uppercase;font-weight:700;
+    min-width:74px;padding-top:2px;font-family:"Helvetica Neue",Arial,sans-serif;
+  }
+  .tl-item .tl-body h5{
+    font-size:15px;color:var(--sage);margin-bottom:4px;font-weight:700;font-family:Georgia,serif;
+  }
+  .tl-item .tl-body p{font-size:13.5px;color:var(--ink-mid);}
+  .tl-item .tl-body em{font-style:italic;color:var(--bark);}
+  @media(max-width:520px){
+    .tl-item{flex-direction:column;gap:4px;}
+    .tl-item .tl-time{min-width:auto;}
+  }
+
+  /* ====== ABOUT ====== */
+  .about{
+    background:linear-gradient(180deg,var(--cream-2) 0%,var(--bark-soft) 100%);
+    position:relative;overflow:hidden;
+  }
+  .about-inner{
+    display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+  }
+  @media(max-width:900px){.about-inner{grid-template-columns:1fr;gap:40px;}}
+  .about p{color:var(--ink-mid);font-size:16px;margin-bottom:14px;max-width:520px;}
+  .values{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px;
+  }
+  .value{
+    background:var(--paper);border-radius:14px;padding:14px 16px;
+    border:1px solid var(--line);
+  }
+  .value .v-t{font-size:14px;color:var(--sage);font-weight:700;margin-bottom:2px;font-family:Georgia,serif;}
+  .value .v-s{font-size:12px;color:var(--ink-soft);}
+  /* about illustration: stacked polaroid frames with tiny bird silhouettes */
+  .frames{
+    position:relative;min-height:380px;display:flex;justify-content:center;align-items:center;
+  }
+  .frame{
+    position:absolute;width:210px;height:250px;border-radius:6px;
+    background:var(--paper);
+    box-shadow:0 20px 34px rgba(92,58,30,.22);
+    padding:12px 12px 30px;
+    display:flex;flex-direction:column;
+    border:1px solid var(--line);
+  }
+  .frame .fr-img{
+    flex:1;border-radius:3px;background:var(--sage-mist);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  /* tiny branch inside frame */
+  .frame .fr-img::before{
+    content:"";position:absolute;left:-6px;bottom:32px;width:150px;height:3px;
+    background:var(--bark);border-radius:3px;transform:rotate(-5deg);
+  }
+  .frame .fr-img::after{
+    content:"";position:absolute;left:14px;bottom:30px;width:10px;height:14px;
+    background:var(--sage);border-radius:60% 20% 60% 20% / 40% 40% 60% 60%;
+    transform:rotate(24deg);
+    box-shadow:80px -4px 0 0 var(--sage-2);
+  }
+  /* bird silhouette inside frame */
+  .frame .bird-in{
+    position:absolute;left:60px;bottom:38px;width:34px;height:24px;z-index:2;
+  }
+  .frame .bird-in::before{
+    content:"";position:absolute;left:0;bottom:0;width:26px;height:16px;
+    background:var(--bark);border-radius:70% 30% 60% 40% / 60% 60% 40% 40%;
+  }
+  .frame .bird-in::after{
+    content:"";position:absolute;left:16px;bottom:10px;width:12px;height:12px;
+    background:var(--bark);border-radius:50%;
+  }
+  .frame .fr-cap{
+    font-size:11px;color:var(--ink-soft);text-align:center;margin-top:10px;
+    letter-spacing:1.5px;text-transform:uppercase;font-weight:700;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+  }
+  .frame.f-a{transform:rotate(-8deg) translate(-80px,-20px);}
+  .frame.f-b{transform:rotate(2deg) translate(0,20px);z-index:2;}
+  .frame.f-c{transform:rotate(9deg) translate(80px,-30px);}
+  .frame.f-b .fr-img{background:var(--bark-soft);}
+  .frame.f-b .bird-in::before,.frame.f-b .bird-in::after{background:var(--sage);}
+  .frame.f-c .fr-img{background:#F0D0BC;}
+  .frame.f-c .bird-in::before,.frame.f-c .bird-in::after{background:var(--berry);}
+  @media(max-width:520px){
+    .frame.f-a{transform:rotate(-8deg) translate(-46px,-12px);}
+    .frame.f-c{transform:rotate(9deg) translate(46px,-12px);}
+    .frame{width:158px;height:190px;padding:8px 8px 22px;}
+  }
+
+  /* ====== FOOTER ====== */
+  footer{
+    background:var(--sage);color:var(--paper);padding:56px 0 30px;position:relative;overflow:hidden;
+  }
+  footer::before{
+    content:"";position:absolute;inset:0;opacity:.08;pointer-events:none;
+    background-image:
+      radial-gradient(circle at 24px 30px, var(--paper) 1.5px, transparent 2.5px),
+      radial-gradient(circle at 50px 20px, var(--paper) 1.2px, transparent 2px),
+      radial-gradient(circle at 72px 36px, var(--paper) 1.2px, transparent 2px),
+      radial-gradient(circle at 40px 54px, var(--paper) 1.5px, transparent 2.5px);
+    background-size:100px 100px;
+  }
+  /* footer branch */
+  footer::after{
+    content:"";position:absolute;right:-40px;top:20px;width:280px;height:5px;
+    background:var(--bark);border-radius:5px;transform:rotate(-10deg);opacity:.32;
+  }
+  .foot-grid{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px;position:relative;z-index:1;
+    margin-bottom:36px;
+  }
+  @media(max-width:720px){.foot-grid{grid-template-columns:1fr;gap:26px;}}
+  .foot-brand{
+    display:flex;align-items:center;gap:12px;margin-bottom:14px;
+  }
+  .foot-brand .brand-logo{width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid rgba(253,246,226,.25);}
+  .foot-brand .b-name{font-size:20px;font-weight:700;letter-spacing:.4px;font-family:Georgia,serif;color:var(--paper);}
+  .foot-copy p{color:rgba(253,246,226,.78);font-size:14px;max-width:340px;line-height:1.55;}
+  .foot-col h6{
+    font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cream);margin-bottom:14px;font-weight:700;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+  }
+  .foot-col ul{list-style:none;}
+  .foot-col li{margin-bottom:8px;color:rgba(253,246,226,.78);font-size:14px;}
+  .foot-bar{
+    position:relative;z-index:1;
+    padding-top:22px;border-top:1px solid rgba(253,246,226,.14);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-size:12px;color:rgba(253,246,226,.66);letter-spacing:.5px;
+    font-family:"Helvetica Neue",Arial,sans-serif;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ============== NAV ============== -->
+<nav>
+  <div class="navbar">
+    <div class="brand">
+      <img src="logo.png" alt="" class="brand-logo">
+      <span>Bird Log</span>
+    </div>
+    <div class="navlinks">
+      <a href="#features">Features</a>
+      <a href="#species">Species</a>
+      <a href="#journal">Journal</a>
+      <a href="#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Field notebook</span>
+        <h1>A quiet journal for <em>every sighting</em>.</h1>
+        <p class="lead">
+          Bird Log is a cozy field notebook for the birds you meet along the way.
+          Note the species, the weather, the light through the branches. Keep a
+          personal journal, browse a curated guide, and let each morning at the
+          feeder become a small, careful memory.
+        </p>
+        <div class="cta-row">
+          <a class="cta" href="#features">See how it works <span class="arrow">&rarr;</span></a>
+          <a class="cta ghost" href="#about">Our story</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="k">Species tracked</div><div class="v">100+</div></div>
+          <div class="stat"><div class="k">Modules</div><div class="v">4</div></div>
+          <div class="stat"><div class="k">Offline-first</div><div class="v">Yes</div></div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="glow"></div>
+
+        <!-- floating recent sightings mini card -->
+        <div class="float-card recent">
+          <div class="k">This week &middot; sightings</div>
+          <div class="v">12 <span>&uarr; 4 species</span></div>
+          <div class="mini-rows">
+            <div class="mini-row"><span>Robin</span><span>x5</span></div>
+            <div class="mini-row"><span>Blue Tit</span><span>x3</span></div>
+            <div class="mini-row"><span>Sparrow</span><span>x4</span></div>
+          </div>
+        </div>
+
+        <!-- floating did-you-know card -->
+        <div class="float-card fact">
+          <div class="lbl">Did you know?</div>
+          <div class="tx">A single blue tit can visit a garden feeder up to a thousand times a day.</div>
+        </div>
+
+        <!-- main sighting card -->
+        <div class="sighting">
+          <div class="s-head">
+            <span class="day">Wed &middot; May 08</span>
+            <span class="tag-chip">Garden</span>
+          </div>
+          <div class="s-title">European Robin</div>
+          <div class="s-latin">Erithacus rubecula</div>
+
+          <div class="s-illus">
+            <div class="bird-sil"></div>
+            <div class="bird-eye"></div>
+            <div class="bird-beak"></div>
+          </div>
+
+          <ul class="note-list">
+            <li>
+              <span class="dot"></span>
+              <div><span class="lbl">Where</span> old apple tree, north corner</div>
+            </li>
+            <li>
+              <span class="dot bark"></span>
+              <div><span class="lbl">Weather</span> overcast, light drizzle, cool</div>
+            </li>
+            <li>
+              <span class="dot berry"></span>
+              <div><span class="lbl">Note</span> singing from the top branch</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============== FEATURES ============== -->
+<section class="features" id="features">
+  <div class="wrap">
+    <span class="kicker">Everything you need</span>
+    <h2>Four quiet modules, and every helper you'd want in the field.</h2>
+    <p class="section-lead">
+      Bird Log is deliberately small. Each part does one thing well, saves it to your
+      phone, and stays out of the way when a bird actually shows up.
+    </p>
+
+    <div class="feat-grid">
+      <div class="feat f1">
+        <div class="ficon"><div class="ic-eye"></div></div>
+        <h3>Log a sighting</h3>
+        <p>One tap to note a species, the time, and where it landed. Add as much or as little as you want.</p>
+      </div>
+      <div class="feat f2">
+        <div class="ficon"><div class="ic-book"></div></div>
+        <h3>Species guide</h3>
+        <p>A curated field guide with names, calls, and habitat notes for over a hundred common birds.</p>
+      </div>
+      <div class="feat f3">
+        <div class="ficon"><div class="ic-feather"></div></div>
+        <h3>Personal journal</h3>
+        <p>The quiet moments, kept in your handwriting: a first swallow, an odd call, a slow afternoon at the pond.</p>
+      </div>
+      <div class="feat f4">
+        <div class="ficon"><div class="ic-pin"></div></div>
+        <h3>Location &amp; weather notes</h3>
+        <p>Save the spot and the weather at a glance, so future you can remember exactly how the morning felt.</p>
+      </div>
+      <div class="feat f5">
+        <div class="ficon"><div class="ic-photo"></div></div>
+        <h3>Photo memories</h3>
+        <p>Attach a photo to any sighting. Even a blurry glimpse is a memory worth keeping.</p>
+      </div>
+      <div class="feat f6">
+        <div class="ficon"><div class="ic-cloud-off"></div></div>
+        <h3>Offline forever</h3>
+        <p>Nothing calls home. Your journal lives on your device, quietly, waiting for the next walk.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SPECIES ============== -->
+<section class="species" id="species">
+  <div class="wrap">
+    <span class="kicker">From the field guide</span>
+    <h2>A handful of neighbours <em>you might already know</em>.</h2>
+    <p class="section-lead">
+      Browse the built-in species guide while you wait by the feeder, or read one entry a night.
+      No accounts, no ads, no tracking &mdash; just a quiet library on the shelf.
+    </p>
+
+    <div class="species-grid">
+      <div class="spec-card robin">
+        <div class="thumb">
+          <div class="mini-bird"></div>
+          <div class="mini-eye"></div>
+          <div class="mini-beak"></div>
+        </div>
+        <span class="tag">Songbird</span>
+        <h4>European Robin</h4>
+        <div class="latin">Erithacus rubecula</div>
+        <p>Bold orange breast, curious eye, and a habit of following gardeners for turned-up worms.</p>
+      </div>
+      <div class="spec-card sparrow">
+        <div class="thumb">
+          <div class="mini-bird"></div>
+          <div class="mini-eye"></div>
+          <div class="mini-beak"></div>
+        </div>
+        <span class="tag">Garden</span>
+        <h4>House Sparrow</h4>
+        <div class="latin">Passer domesticus</div>
+        <p>Chatty little brown bird that lives close to people &mdash; hedges, eaves, and busy café tables.</p>
+      </div>
+      <div class="spec-card tit">
+        <div class="thumb">
+          <div class="mini-bird"></div>
+          <div class="mini-eye"></div>
+          <div class="mini-beak"></div>
+        </div>
+        <span class="tag">Feeder</span>
+        <h4>Blue Tit</h4>
+        <div class="latin">Cyanistes caeruleus</div>
+        <p>A pocketful of colour: blue cap, yellow chest, and an appetite for peanuts in the winter feeder.</p>
+      </div>
+      <div class="spec-card blackbird">
+        <div class="thumb">
+          <div class="mini-bird"></div>
+          <div class="mini-eye"></div>
+          <div class="mini-beak"></div>
+        </div>
+        <span class="tag">Songbird</span>
+        <h4>Common Blackbird</h4>
+        <div class="latin">Turdus merula</div>
+        <p>Glossy black male, warm brown female, and one of the most beautiful evening songs in the garden.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== JOURNAL / TIMELINE ============== -->
+<section class="journal-sec feather-bg" id="journal">
+  <div class="wrap journal-inner">
+    <span class="kicker">A morning at the feeder</span>
+    <h2>A slow, unhurried Saturday <em>from the journal</em>.</h2>
+    <p class="section-lead">
+      This is what a day looks like in Bird Log &mdash; nothing dramatic, just the little visitors and
+      the tiny notes that make a good morning worth remembering.
+    </p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">06:42</div>
+        <div class="tl-body">
+          <h5>First light &middot; the blackbird's song</h5>
+          <p>Started before the kettle did. Sat by the window with a warm mug and just listened for a while.</p>
+        </div>
+      </div>
+      <div class="tl-item bark">
+        <div class="tl-time">07:20</div>
+        <div class="tl-body">
+          <h5>Robin on the fence post</h5>
+          <p>Same fence post as yesterday. Tilted its head twice, then hopped to the compost pile.</p>
+        </div>
+      </div>
+      <div class="tl-item berry">
+        <div class="tl-time">08:05</div>
+        <div class="tl-body">
+          <h5>Blue tit rush at the feeder</h5>
+          <p>Three of them, taking turns on the peanut ring. One kept dropping shells on the cat.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">10:14</div>
+        <div class="tl-body">
+          <h5>Sparrow flock in the hedge &middot; journal entry</h5>
+          <p><em>"So much chatter for such small birds. The whole hedge sounded busy for about six minutes, then silence."</em></p>
+        </div>
+      </div>
+      <div class="tl-item bark">
+        <div class="tl-time">18:30</div>
+        <div class="tl-body">
+          <h5>Species log updated &middot; 4 today</h5>
+          <p>Robin, blackbird, blue tit, sparrow. A good, quiet Saturday for a small garden.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ABOUT ============== -->
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="about-inner">
+      <div>
+        <span class="kicker">Our manifesto</span>
+        <h2>Every bird is a small event worth writing down.</h2>
+        <p>
+          Bird Log started as a paper notebook by a kitchen window, and grew slowly. We wanted a
+          calm place to keep the sightings, the weather, the light &mdash; without ads following us
+          around and without an account to sign into just to note a robin.
+        </p>
+        <p>
+          So we built one. It works offline. It saves to your phone. It doesn't sell anything and it
+          never will. Come back a year from now and every sighting will still be there, waiting patiently
+          on the shelf like an old field guide.
+        </p>
+
+        <div class="values">
+          <div class="value">
+            <div class="v-t">Offline-first</div>
+            <div class="v-s">Every module works without a signal.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">No ads, ever</div>
+            <div class="v-s">Not now, not later, not for a &ldquo;free tier&rdquo;.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">No accounts</div>
+            <div class="v-s">Nothing to sign up for. Nothing to lose.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">Warm defaults</div>
+            <div class="v-s">Quiet, cozy, unhurried by design.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="frames">
+        <div class="frame f-a">
+          <div class="fr-img"><div class="bird-in"></div></div>
+          <div class="fr-cap">Robin &middot; May</div>
+        </div>
+        <div class="frame f-b">
+          <div class="fr-img"><div class="bird-in"></div></div>
+          <div class="fr-cap">Blue Tit &middot; Jan</div>
+        </div>
+        <div class="frame f-c">
+          <div class="fr-img"><div class="bird-in"></div></div>
+          <div class="fr-cap">Sparrow &middot; Oct</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-copy">
+        <div class="foot-brand">
+          <img src="logo.png" alt="" class="brand-logo">
+          <div class="b-name">Bird Log</div>
+        </div>
+        <p>A quiet journal for every sighting. Made carefully for the people who look up when a wing goes past.</p>
+      </div>
+      <div class="foot-col">
+        <h6>The app</h6>
+        <ul>
+          <li>Sighting log</li>
+          <li>Species guide</li>
+          <li>Personal journal</li>
+          <li>Photo memories</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h6>Values</h6>
+        <ul>
+          <li>Offline-first</li>
+          <li>No accounts</li>
+          <li>No ads</li>
+          <li>No tracking</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bar">
+      <div>&copy; Bird Log. Kept quietly by the window.</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
